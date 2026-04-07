@@ -54,7 +54,25 @@ export function CompanyDetail() {
 
         {company.investorStatus && (
           <Card title="Investor Profile">
-            <div><label>Investor Status:</label> <div>{company.investorStatus}</div></div>
+            <div style={{ marginBottom: '1.25rem', paddingBottom: '1rem', borderBottom: '1px solid var(--color-border)' }}>
+              <div className="grid-3">
+                <div><label>Investor Status:</label> <div>{company.investorStatus}</div></div>
+              </div>
+            </div>
+            <div className="card-title" style={{ fontSize: '0.9rem', marginBottom: '0.75rem' }}>Transaction History</div>
+            <Table
+              data={company.transactionHistory}
+              onRowClick={(row) => navigate(`/transactions/${row.transactionId}`)}
+              columns={[
+                { header: 'Transaction ID', accessor: 'transactionId' },
+                { header: 'Type', accessor: 'type' },
+                { header: 'Asset Name', accessor: 'assetName' },
+                { header: 'Amount', accessor: 'amount' },
+                { header: 'Total Value', accessor: (row) => row.totalFiatValue ? `${row.totalFiatValue} ${row.currency}` : 'N/A' },
+                { header: 'Date', accessor: 'timestamp' },
+                { header: 'Status', accessor: 'status' },
+              ]}
+            />
           </Card>
         )}
 
@@ -67,35 +85,22 @@ export function CompanyDetail() {
               <div><label>Scoring Status:</label> <div>{company.issuerProfile.scoringStatus}</div></div>
               <div><label>Scoring Grade:</label> <div>{company.issuerProfile.scoringGrade}</div></div>
               <div><label>Default Probability:</label> <div>{company.issuerProfile.scoringDefaultProbability}%</div></div>
+              <div><label>Scoring Expiration:</label> <div>{company.issuerProfile.scoringExpirationDate}</div></div>
               <div><label>Issuer Status:</label> <div>{company.issuerProfile.issuerStatus}</div></div>
             </div>
           </Card>
         )}
 
         <Card title="Associated Bonds">
-          <Table 
+          <Table
             data={company.bonds}
+            onRowClick={(row) => navigate(`/bonds/${row.id}`)}
             columns={[
               { header: 'Bond Name', accessor: 'name' },
               { header: 'Count', accessor: 'bondCount' },
               { header: 'Nominal Value', accessor: 'bondNominalValue' },
               { header: 'Maturity', accessor: 'maturityDate' },
-              { header: 'Guarantee', accessor: 'guaranteeState' },
-            ]}
-          />
-        </Card>
-
-        <Card title="Transaction History (Investor)">
-          <Table 
-            data={company.transactionHistory}
-            columns={[
-              { header: 'Transaction ID', accessor: 'transactionId' },
-              { header: 'Type', accessor: 'type' },
-              { header: 'Asset Name', accessor: 'assetName' },
-              { header: 'Amount', accessor: 'amount' },
-              { header: 'Total Value', accessor: (row) => `${row.totalFiatValue} ${row.currency}` },
-              { header: 'Date', accessor: 'timestamp' },
-              { header: 'Status', accessor: 'status' },
+              { header: 'Guarantee', accessor: (row) => row.guaranteeState ?? 'None' },
             ]}
           />
         </Card>

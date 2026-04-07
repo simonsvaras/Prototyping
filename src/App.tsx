@@ -9,7 +9,9 @@ import { UserDetail } from './pages/UserDetail';
 import { BondList } from './pages/BondList';
 import { BondDetail } from './pages/BondDetail';
 import { OrderList } from './pages/OrderList';
+import { OrderDetail } from './pages/OrderDetail';
 import { TransactionList } from './pages/TransactionList';
+import { TransactionDetail } from './pages/TransactionDetail';
 import './App.css';
 
 function App() {
@@ -25,7 +27,9 @@ function App() {
           <Route path="bonds" element={<BondList />} />
           <Route path="bonds/:id" element={<BondDetail />} />
           <Route path="orders" element={<OrderList />} />
+          <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="transactions" element={<TransactionList />} />
+          <Route path="transactions/:id" element={<TransactionDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>
