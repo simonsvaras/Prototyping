@@ -1,13 +1,12 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
-import { mockBonds } from '../data/mockData';
+import { mockBondDetailsById, mockTransactionIdByTxHash } from '../data/mockData';
 
 export function BondDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const bond = mockBonds.find(b => b.id === id);
+  const bond = id ? mockBondDetailsById[id] : undefined;
 
   if (!bond) {
     return <div>Bond not found</div>;
@@ -23,16 +22,16 @@ export function BondDetail() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <Card title="Base Information">
           <div className="grid-3">
-            <div><label>ID:</label> <div>{bond.id}</div></div>
+            <div><label>ID:</label> <div>{bond.bondId}</div></div>
             <div><label>Name:</label> <div>{bond.name}</div></div>
             <div style={{ gridColumn: '1 / -1' }}><label>Description:</label> <div>{bond.description}</div></div>
             <div>
               <label>Issuer:</label> 
               <div 
                 className="text-primary hover:underline cursor-pointer" 
-                onClick={() => navigate(`/companies/${bond.issuerCompanyId}`)}
+                onClick={() => navigate(`/companies/${bond.issuer.companyId}`)}
               >
-                {bond.issuerCompanyName}
+                {bond.issuer.companyName}
               </div>
             </div>
             <div><label>ISIN:</label> <div>{bond.isin}</div></div>
@@ -88,8 +87,22 @@ export function BondDetail() {
         <Card title="Transfer History">
           <Table 
             data={bond.transferHistory}
+            onRowClick={(row) => {
+              const transactionId = mockTransactionIdByTxHash[row.txHash];
+              if (transactionId) {
+                navigate(`/transactions/${transactionId}`);
+              }
+            }}
             columns={[
-              { header: 'Tx Hash', accessor: 'txHash' },
+              {
+                header: 'Tx Hash',
+                accessor: (row) => {
+                  const transactionId = mockTransactionIdByTxHash[row.txHash];
+                  return transactionId ? (
+                    <span style={{ color: 'var(--color-primary)' }}>{row.txHash}</span>
+                  ) : row.txHash;
+                },
+              },
               { header: 'Date', accessor: 'timestamp' },
               { header: 'From', accessor: 'fromCompanyName' },
               { header: 'To', accessor: 'toCompanyName' },

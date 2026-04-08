@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
-import { mockTransactions } from '../data/mockData';
+import { mockTransactionDetailsById } from '../data/mockData';
 
 const TX_STATUS_COLORS: Record<string, string> = {
   SUCCESS: '#22c55e',
@@ -11,7 +11,7 @@ const TX_STATUS_COLORS: Record<string, string> = {
 export function TransactionDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const tx = mockTransactions.find(t => t.id === id);
+  const tx = id ? mockTransactionDetailsById[id] : undefined;
 
   if (!tx) {
     return <div>Transaction not found</div>;
@@ -21,13 +21,13 @@ export function TransactionDetail() {
     <div>
       <div className="page-header">
         <button onClick={() => navigate(-1)} className="action-btn" style={{ padding: '0.5rem 1rem' }}>Back</button>
-        <h1 className="page-title" style={{ margin: 0 }}>Transaction: {tx.id}</h1>
+        <h1 className="page-title" style={{ margin: 0 }}>Transaction: {tx.transactionId}</h1>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <Card title="Base Information">
           <div className="grid-3">
-            <div><label>Transaction ID:</label><div>{tx.id}</div></div>
+            <div><label>Transaction ID:</label><div>{tx.transactionId}</div></div>
             <div><label>Tx Hash:</label><div>{tx.txHash}</div></div>
             <div><label>Timestamp:</label><div>{tx.timestamp}</div></div>
             <div><label>Type:</label><div style={{ fontFamily: 'monospace', fontSize: '0.875rem' }}>{tx.type}</div></div>
@@ -38,8 +38,8 @@ export function TransactionDetail() {
             </div>
             <div><label>Counterparty:</label>
               <div
-                style={tx.counterpartyId ? { color: 'var(--color-primary)', cursor: 'pointer' } : {}}
-                onClick={() => tx.counterpartyId && navigate(`/companies/${tx.counterpartyId}`)}
+                style={tx.company?.companyId ? { color: 'var(--color-primary)', cursor: 'pointer' } : {}}
+                onClick={() => tx.company?.companyId && navigate(`/companies/${tx.company.companyId}`)}
               >
                 {tx.counterpartyName}
               </div>
@@ -51,19 +51,19 @@ export function TransactionDetail() {
           <div className="grid-3">
             <div><label>Asset Name:</label>
               <div
-                style={tx.bondId ? { color: 'var(--color-primary)', cursor: 'pointer' } : {}}
-                onClick={() => tx.bondId && navigate(`/bonds/${tx.bondId}`)}
+                style={tx.bond?.bondId ? { color: 'var(--color-primary)', cursor: 'pointer' } : {}}
+                onClick={() => tx.bond?.bondId && navigate(`/bonds/${tx.bond.bondId}`)}
               >
                 {tx.assetName}
               </div>
             </div>
-            {tx.orderId && (
+            {tx.relatedOrder?.orderId && (
               <div><label>Related Order:</label>
                 <div
                   style={{ color: 'var(--color-primary)', cursor: 'pointer' }}
-                  onClick={() => navigate(`/orders/${tx.orderId}`)}
+                  onClick={() => navigate(`/orders/${tx.relatedOrder!.orderId}`)}
                 >
-                  {tx.orderId}
+                  {tx.relatedOrder.orderId}
                 </div>
               </div>
             )}

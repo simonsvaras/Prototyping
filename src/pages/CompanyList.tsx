@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
 import { FilterBar } from '../components/FilterBar';
-import { mockCompanies } from '../data/mockData';
+import { mockCompanyDetailsById, mockCompanyList } from '../data/mockData';
 
 export function CompanyList() {
   const navigate = useNavigate();
-  const [filtered, setFiltered] = useState(mockCompanies);
+  const [filtered, setFiltered] = useState(mockCompanyList);
 
   return (
     <div>
@@ -16,11 +16,16 @@ export function CompanyList() {
       </div>
       <Card>
         <FilterBar
-          data={mockCompanies}
+          data={mockCompanyList}
           onFilter={setFiltered}
           fields={[
             { key: 'name', label: 'Name', type: 'text', placeholder: 'Search by name...' },
-            { key: 'walletAddress', label: 'Wallet Address', type: 'text' },
+            {
+              key: 'walletAddress',
+              label: 'Wallet Address',
+              type: 'text',
+              getValue: (row) => mockCompanyDetailsById[row.companyId]?.walletAddress,
+            },
             { key: 'brokerName', label: 'Broker', type: 'text' },
             { key: 'amlVerificationState', label: 'AML State', type: 'select', options: [
               { label: 'Verified', value: 'VERIFIED' },
@@ -35,7 +40,7 @@ export function CompanyList() {
         />
         <Table
           data={filtered}
-          onRowClick={(row) => navigate(`/companies/${row.id}`)}
+          onRowClick={(row) => navigate(`/companies/${row.companyId}`)}
           columns={[
             { header: 'Name', accessor: 'name' },
             { header: 'Broker', accessor: 'brokerName' },

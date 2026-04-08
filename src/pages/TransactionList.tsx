@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
 import { FilterBar } from '../components/FilterBar';
-import { mockTransactions } from '../data/mockData';
+import { mockTransactionDetailsById, mockTransactionList } from '../data/mockData';
 
 export function TransactionList() {
   const navigate = useNavigate();
-  const [filtered, setFiltered] = useState(mockTransactions);
+  const [filtered, setFiltered] = useState(mockTransactionList);
 
   return (
     <div>
@@ -16,10 +16,10 @@ export function TransactionList() {
       </div>
       <Card>
         <FilterBar
-          data={mockTransactions}
+          data={mockTransactionList}
           onFilter={setFiltered}
           fields={[
-            { key: 'id', label: 'ID', type: 'text' },
+            { key: 'transactionId', label: 'ID', type: 'text' },
             { key: 'type', label: 'Type', type: 'select', options: [
               { label: 'Issuance', value: 'ISSUANCE' },
               { label: 'Buy Primary', value: 'BUY_PRIMARY' },
@@ -43,23 +43,35 @@ export function TransactionList() {
         />
         <Table
           data={filtered}
-          onRowClick={(row) => navigate(`/transactions/${row.id}`)}
+          onRowClick={(row) => navigate(`/transactions/${row.transactionId}`)}
           columns={[
-            { header: 'ID', accessor: 'id' },
+            { header: 'ID', accessor: 'transactionId' },
             { header: 'Timestamp', accessor: 'timestamp' },
             { header: 'Type', accessor: 'type' },
             { header: 'Asset', accessor: (row) => (
               <span
                 style={{ color: 'var(--color-primary)', cursor: 'pointer' }}
-                onClick={(e) => { e.stopPropagation(); navigate(`/bonds/${row.bondId}`); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const bondId = mockTransactionDetailsById[row.transactionId]?.bond?.bondId;
+                  if (bondId) {
+                    navigate(`/bonds/${bondId}`);
+                  }
+                }}
               >
                 {row.assetName}
               </span>
             )},
-            { header: 'Counterparty', accessor: (row) => row.counterpartyId ? (
+            { header: 'Counterparty', accessor: (row) => mockTransactionDetailsById[row.transactionId]?.company?.companyId ? (
               <span
                 style={{ color: 'var(--color-primary)', cursor: 'pointer' }}
-                onClick={(e) => { e.stopPropagation(); navigate(`/companies/${row.counterpartyId}`); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const companyId = mockTransactionDetailsById[row.transactionId]?.company?.companyId;
+                  if (companyId) {
+                    navigate(`/companies/${companyId}`);
+                  }
+                }}
               >
                 {row.counterpartyName}
               </span>

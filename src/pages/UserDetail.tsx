@@ -1,19 +1,16 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
-import { mockUsers, mockCompanies } from '../data/mockData';
+import { mockUserDetailsById } from '../data/mockData';
 
 export function UserDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const user = mockUsers.find(u => u.id === id);
+  const user = id ? mockUserDetailsById[id] : undefined;
 
   if (!user) {
     return <div>User not found</div>;
   }
-
-  const relatedCompanies = mockCompanies.filter(c => c.actingUserId === id);
 
   return (
     <div>
@@ -25,11 +22,11 @@ export function UserDetail() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <Card title="Base Information">
           <div className="grid-3">
-            <div><label>ID:</label> <div>{user.id}</div></div>
+            <div><label>ID:</label> <div>{user.userId}</div></div>
             <div><label>Email:</label> <div>{user.email}</div></div>
             <div><label>Wallet Address:</label> <div>{user.walletAddress}</div></div>
             <div><label>ID Verification:</label> <div>{user.identityVerificationState}</div></div>
-            <div><label>Broker:</label> <div>{user.broker}</div></div>
+            <div><label>Broker:</label> <div>{user.broker?.brokerName ?? 'N/A'}</div></div>
           </div>
         </Card>
 
@@ -37,19 +34,18 @@ export function UserDetail() {
           <Table 
             data={user.passkeys}
             columns={[
-              { header: 'Passkey ID', accessor: 'id' },
-              { header: 'Public Key', accessor: 'publicKey' },
+              { header: 'Public Key', accessor: 'passkeyPublicKey' },
             ]}
           />
         </Card>
 
         <Card title="Associated Companies (Acting User)">
           <Table 
-            data={relatedCompanies}
-            onRowClick={(row) => navigate(`/companies/${row.id}`)}
+            data={user.companies}
+            onRowClick={(row) => navigate(`/companies/${row.companyId}`)}
             columns={[
-              { header: 'Name', accessor: 'name' },
-              { header: 'Wallet Address', accessor: 'walletAddress' },
+              { header: 'Name', accessor: 'companyName' },
+              { header: 'Wallet Address', accessor: 'companyWalletAddress' },
               { header: 'Broker', accessor: 'brokerName' },
               { header: 'AML State', accessor: 'amlVerificationState' },
               { header: 'Frozen', accessor: (row) => row.isFrozen ? 'Yes' : 'No' }

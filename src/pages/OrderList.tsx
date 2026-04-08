@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
 import { FilterBar } from '../components/FilterBar';
-import { mockOrders } from '../data/mockData';
+import { mockPaymentOrderList } from '../data/mockData';
 
 export function OrderList() {
   const navigate = useNavigate();
-  const [filtered, setFiltered] = useState(mockOrders);
+  const [filtered, setFiltered] = useState(mockPaymentOrderList);
 
   return (
     <div>
@@ -16,13 +16,13 @@ export function OrderList() {
       </div>
       <Card>
         <FilterBar
-          data={mockOrders}
+          data={mockPaymentOrderList}
           onFilter={setFiltered}
           fields={[
-            { key: 'id', label: 'Order ID', type: 'text' },
+            { key: 'orderId', label: 'Order ID', type: 'text' },
             { key: 'bondId', label: 'Bond ID', type: 'text' },
             { key: 'sellerName', label: 'Seller', type: 'text' },
-            { key: 'type', label: 'Order Type', type: 'select', options: [
+            { key: 'orderType', label: 'Order Type', type: 'select', options: [
               { label: 'Primary Subscription', value: 'PRIMARY_SUBSCRIPTION' },
               { label: 'Secondary Sell', value: 'SECONDARY_SELL' },
               { label: 'Secondary Buy', value: 'SECONDARY_BUY' },
@@ -39,9 +39,9 @@ export function OrderList() {
         />
         <Table
           data={filtered}
-          onRowClick={(row) => navigate(`/orders/${row.id}`)}
+          onRowClick={(row) => navigate(`/orders/${row.orderId}`)}
           columns={[
-            { header: 'Order ID', accessor: 'id' },
+            { header: 'Order ID', accessor: 'orderId' },
             { header: 'Bond ID', accessor: (row) => (
               <span
                 style={{ color: 'var(--color-primary)', cursor: 'pointer' }}
@@ -52,8 +52,7 @@ export function OrderList() {
             )},
             { header: 'Bond Name', accessor: 'bondName' },
             { header: 'Seller', accessor: 'sellerName' },
-            { header: 'Type', accessor: 'type' },
-            { header: 'Trade State', accessor: 'tradeState' },
+            { header: 'Type', accessor: 'orderType' },
             { header: 'Amount', accessor: 'amount' },
             { header: 'Settled', accessor: (row) => row.isSettled ? 'Yes' : 'No' },
             { header: 'Active', accessor: (row) => row.isActive ? 'Yes' : 'No' },

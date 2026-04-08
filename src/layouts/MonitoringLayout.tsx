@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Building2, Users, FileText, ShoppingCart, ArrowLeftRight } from 'lucide-react';
 import './layout.css';

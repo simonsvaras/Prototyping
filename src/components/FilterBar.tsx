@@ -7,6 +7,7 @@ interface FilterField {
   type: 'text' | 'select';
   options?: { label: string; value: string }[];
   placeholder?: string;
+  getValue?: (row: Record<string, any>) => string | number | boolean | null | undefined;
 }
 
 interface FilterBarProps<T> {
@@ -26,7 +27,8 @@ export function FilterBar<T extends Record<string, any>>({ fields, data, onFilte
       fields.every((field) => {
         const v = next[field.key] ?? '';
         if (!v) return true;
-        const rowVal = String(row[field.key] ?? '').toLowerCase();
+        const rawValue = field.getValue ? field.getValue(row) : row[field.key];
+        const rowVal = String(rawValue ?? '').toLowerCase();
         return rowVal.includes(v.toLowerCase());
       })
     );

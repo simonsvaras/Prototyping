@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
 import { FilterBar } from '../components/FilterBar';
-import { mockUsers } from '../data/mockData';
+import { mockUserDetailsById, mockUserList } from '../data/mockData';
 
 export function UserList() {
   const navigate = useNavigate();
-  const [filtered, setFiltered] = useState(mockUsers);
+  const [filtered, setFiltered] = useState(mockUserList);
 
   return (
     <div>
@@ -16,12 +16,17 @@ export function UserList() {
       </div>
       <Card>
         <FilterBar
-          data={mockUsers}
+          data={mockUserList}
           onFilter={setFiltered}
           fields={[
             { key: 'email', label: 'Email', type: 'text', placeholder: 'Search by email...' },
-            { key: 'walletAddress', label: 'Wallet Address', type: 'text' },
-            { key: 'broker', label: 'Broker', type: 'text' },
+            {
+              key: 'walletAddress',
+              label: 'Wallet Address',
+              type: 'text',
+              getValue: (row) => mockUserDetailsById[row.userId]?.walletAddress,
+            },
+            { key: 'brokerName', label: 'Broker', type: 'text' },
             { key: 'identityVerificationState', label: 'ID Verification', type: 'select', options: [
               { label: 'Verified', value: 'VERIFIED' },
               { label: 'Pending', value: 'PENDING' },
@@ -31,11 +36,11 @@ export function UserList() {
         />
         <Table
           data={filtered}
-          onRowClick={(row) => navigate(`/users/${row.id}`)}
+          onRowClick={(row) => navigate(`/users/${row.userId}`)}
           columns={[
             { header: 'Email', accessor: 'email' },
             { header: 'ID Verification', accessor: 'identityVerificationState' },
-            { header: 'Broker', accessor: 'broker' },
+            { header: 'Broker', accessor: 'brokerName' },
             { header: 'Companies', accessor: 'companyCount' },
           ]}
         />

@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Table } from '../components/Table';
 import { FilterBar } from '../components/FilterBar';
-import { mockBonds } from '../data/mockData';
+import { mockBondList } from '../data/mockData';
 
 export function BondList() {
   const navigate = useNavigate();
-  const [filtered, setFiltered] = useState(mockBonds);
+  const [filtered, setFiltered] = useState(mockBondList);
 
   return (
     <div>
@@ -16,7 +16,7 @@ export function BondList() {
       </div>
       <Card>
         <FilterBar
-          data={mockBonds}
+          data={mockBondList}
           onFilter={setFiltered}
           fields={[
             { key: 'name', label: 'Name', type: 'text', placeholder: 'Search by name...' },
@@ -34,7 +34,7 @@ export function BondList() {
         />
         <Table
           data={filtered}
-          onRowClick={(row) => navigate(`/bonds/${row.id}`)}
+          onRowClick={(row) => navigate(`/bonds/${row.bondId}`)}
           columns={[
             { header: 'Name', accessor: 'name' },
             { header: 'Issuer', accessor: 'issuerCompanyName' },

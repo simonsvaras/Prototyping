@@ -1,12 +1,11 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
-import { mockOrders } from '../data/mockData';
+import { mockPaymentOrderDetailsById } from '../data/mockData';
 
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const order = mockOrders.find(o => o.id === id);
+  const order = id ? mockPaymentOrderDetailsById[id] : undefined;
 
   if (!order) {
     return <div>Order not found</div>;
@@ -16,13 +15,13 @@ export function OrderDetail() {
     <div>
       <div className="page-header" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
         <button onClick={() => navigate(-1)} className="action-btn" style={{ padding: '0.5rem 1rem' }}>Back</button>
-        <h1 className="page-title" style={{ margin: 0 }}>Order: {order.id}</h1>
+        <h1 className="page-title" style={{ margin: 0 }}>Order: {order.orderId}</h1>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <Card title="Base Information">
           <div className="grid-3">
-            <div><label>Order ID:</label> <div>{order.id}</div></div>
+            <div><label>Order ID:</label> <div>{order.orderId}</div></div>
             <div>
               <label>Bond:</label> 
               <div 
@@ -39,24 +38,24 @@ export function OrderDetail() {
 
         <Card title="Trade Context">
           <div className="grid-3">
-            <div><label>Order Type:</label> <div>{order.type}</div></div>
+            <div><label>Order Type:</label> <div>{order.orderType}</div></div>
             <div><label>Trade State:</label> <div>{order.tradeState}</div></div>
             <div>
               <label>Seller:</label> 
               <div 
-                className={order.sellerCompanyId ? "text-primary hover:underline cursor-pointer" : ""} 
-                onClick={() => order.sellerCompanyId && navigate(`/companies/${order.sellerCompanyId}`)}
+                className={order.sellerCompany?.companyId ? "text-primary hover:underline cursor-pointer" : ""} 
+                onClick={() => order.sellerCompany?.companyId && navigate(`/companies/${order.sellerCompany.companyId}`)}
               >
-                {order.sellerName}
+                {order.sellerCompany?.companyName ?? 'N/A'}
               </div>
             </div>
             <div>
               <label>Buyer:</label> 
               <div 
-                className={order.buyerCompanyId ? "text-primary hover:underline cursor-pointer" : ""} 
-                onClick={() => order.buyerCompanyId && navigate(`/companies/${order.buyerCompanyId}`)}
+                className={order.buyerCompany?.companyId ? "text-primary hover:underline cursor-pointer" : ""} 
+                onClick={() => order.buyerCompany?.companyId && navigate(`/companies/${order.buyerCompany.companyId}`)}
               >
-                {order.buyerName || 'N/A'}
+                {order.buyerCompany?.companyName || 'N/A'}
               </div>
             </div>
           </div>
